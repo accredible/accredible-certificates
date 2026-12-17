@@ -42,10 +42,10 @@ class Users_List extends WP_List_Table {
 	/**
 	 * Class constructor.
 	 *
-	 * @param Accredible_Certificates $accredible_certificates Accredible_Certificates instance.
+	 * @param Accredible_Certificates|null $accredible_certificates Accredible_Certificates instance.
 	 */
 	public function __construct(
-		Accredible_Certificates $accredible_certificates = null
+		?Accredible_Certificates $accredible_certificates = null
 	) {
 		parent::__construct(
 			array(
