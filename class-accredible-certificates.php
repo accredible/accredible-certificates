@@ -8,6 +8,7 @@
  * Plugin URI: https://github.com/accredible/accredible-certificates
  * Description: Certificates, open badges and blockchain credentials. Create, update and manage them on your WordPress site.
  * Version: 1.6.2
+ * Requires PHP: 7.4
  * Author: Accredible
  * Author URI: https://www.accredible.com
  * License: GPLv2 or later
