@@ -99,9 +99,8 @@ if ( ! class_exists( 'Accredible_Widget' ) ) {
 			$current_user = wp_get_current_user();
 
 			if ( 0 !== $current_user->ID ) {
-				$accredible  = new Accredible_Certificates();
-				$credentials = $accredible->get_credentials_for_email( $current_user->user_email );
-				if ( $credentials->credentials ) {
+				$credentials = self::get_current_user_credentials( $current_user );
+				if ( ! empty( $credentials->credentials ) ) {
 					echo '<ul>';
 					foreach ( $credentials->credentials as $key => $credential ) {
 						echo '<li>';
@@ -114,6 +113,22 @@ if ( ! class_exists( 'Accredible_Widget' ) ) {
 			echo '</div>';
 			// WordPress core after_widget hook (always include).
 			echo esc_html( $after_widget );
+		}
+
+		/**
+		 * Fetch a user's credentials, or nothing when the API request fails, so the page still renders.
+		 *
+		 * @param WP_User $user The user.
+		 * @return stdClass|null Response with a `credentials` array, or null on failure.
+		 */
+		private static function get_current_user_credentials( $user ) {
+			try {
+				$accredible = new Accredible_Certificates();
+
+				return $accredible->get_credentials_for_email( $user->user_email );
+			} catch ( Exception $e ) {
+				return null;
+			}
 		}
 
 		/**
@@ -150,9 +165,8 @@ if ( ! class_exists( 'Accredible_Widget' ) ) {
 			$current_user = wp_get_current_user();
 
 			if ( 0 !== $current_user->ID ) {
-				$accredible  = new Accredible_Certificates();
-				$credentials = $accredible->get_credentials_for_email( $current_user->user_email );
-				if ( $credentials->credentials ) {
+				$credentials = self::get_current_user_credentials( $current_user );
+				if ( ! empty( $credentials->credentials ) ) {
 					foreach ( $credentials->credentials as $key => $credential ) {
 
 						// The user can set a limit on the number of credentials displayed.

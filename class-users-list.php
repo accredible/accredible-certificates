@@ -167,6 +167,8 @@ class Users_List extends WP_List_Table {
 					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 					error_log( $error->get_error_message() );
 				}
+
+				return $result;
 			}
 
 			$response_results_count = count( $response->results );

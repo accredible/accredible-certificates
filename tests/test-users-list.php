@@ -124,6 +124,24 @@ class Test_Users_List extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test get_users when the batch request fails: it shows a notice and still lists the users.
+	 */
+	public function test_get_users_when_batch_request_fails() {
+		// GIVEN.
+		$this->accredible_certificates->method( 'batch_requests' )->willThrowException( new Exception( 'Invalid API key' ) );
+
+		// WHEN.
+		ob_start();
+		$users  = $this->users_list->get_users();
+		$output = ob_get_clean();
+
+		// THEN.
+		$this->assertStringContainsString( 'Error fetching credentials. Please try again later.', $output );
+		$this->assertNotEmpty( $users );
+		$this->assertArrayNotHasKey( 'credentials', $users[0] );
+	}
+
+	/**
 	 * Test get_group_select_options method.
 	 */
 	public function test_get_group_select_options() {
