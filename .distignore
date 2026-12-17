@@ -16,7 +16,9 @@
 /tmp
 /build
 /node_modules
+/vendor
 
+composer.json
 composer.lock
 composer.phar
 custom.ini
