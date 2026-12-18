@@ -44,6 +44,8 @@ use ACMS\Api;
 
 require_once ACCREDIBLE_CERTIFICATES_PLUGIN_PATH . 'class-accredible-widget.php'; // Require Widget for credential display.
 require_once ACCREDIBLE_CERTIFICATES_PLUGIN_PATH . 'class-accredible-certificates-settings.php'; // Require Settings.
+require_once ACCREDIBLE_CERTIFICATES_PLUGIN_PATH . 'class-accredible-certificates-api-v1-request.php'; // Require the API request helper.
+require_once ACCREDIBLE_CERTIFICATES_PLUGIN_PATH . 'class-accredible-certificates-api-v1-client.php'; // Require the API client.
 
 if ( ! class_exists( 'Accredible_Certificates' ) ) {
 	/**
