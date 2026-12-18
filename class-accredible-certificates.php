@@ -37,11 +37,6 @@ if ( ! defined( 'ACCREDIBLE_CERTIFICATES_PLUGIN_URL' ) ) {
 	define( 'ACCREDIBLE_CERTIFICATES_PLUGIN_URL', $accredible_certificates_plugin_url );
 }
 
-// For composer dependencies.
-require plugin_dir_path( __FILE__ ) . 'vendor/autoload.php';
-
-use ACMS\Api;
-
 require_once ACCREDIBLE_CERTIFICATES_PLUGIN_PATH . 'class-accredible-widget.php'; // Require Widget for credential display.
 require_once ACCREDIBLE_CERTIFICATES_PLUGIN_PATH . 'class-accredible-certificates-settings.php'; // Require Settings.
 require_once ACCREDIBLE_CERTIFICATES_PLUGIN_PATH . 'class-accredible-certificates-api-v1-request.php'; // Require the API request helper.
@@ -142,14 +137,13 @@ if ( ! class_exists( 'Accredible_Certificates' ) ) {
 		 * Get an array of credentials for a particular email address
 		 *
 		 * @param string $email email.
-		 * @return \ACMS\stdObject $credentials
+		 * @return stdClass $credentials Response with a `credentials` array.
+		 * @throws Exception When the API request fails.
 		 */
 		public static function get_credentials_for_email( $email ) {
-			$api = new Api( get_option( 'api_key' ) );
+			$api = new Accredible_Certificates_Api_V1_Client();
 
-			$credentials = $api->get_credentials( null, $email );
-
-			return $credentials;
+			return self::throw_on_api_error( $api->get_credentials( $email ) );
 		}
 
 		/**
@@ -158,23 +152,25 @@ if ( ! class_exists( 'Accredible_Certificates' ) ) {
 		 * @param string $name name.
 		 * @param string $email email.
 		 * @param int    $group_id group id.
-		 * @return \ACMS\stdObject $response
+		 * @return stdClass $response Response with the created `credential`.
+		 * @throws Exception When the API request fails.
 		 */
 		public function create_credential( $name, $email, $group_id ) {
-			$api = new Api( get_option( 'api_key' ) );
+			$api = new Accredible_Certificates_Api_V1_Client();
 
-			return $api->create_credential( $name, $email, $group_id );
+			return self::throw_on_api_error( $api->create_credential( $name, $email, $group_id ) );
 		}
 
 		/**
 		 * Get all credential groups
 		 *
 		 * @return array $groups
+		 * @throws Exception When the API request fails.
 		 */
 		public function get_groups() {
-			$api = new Api( get_option( 'api_key' ) );
+			$api = new Accredible_Certificates_Api_V1_Client();
 
-			$response = $api->get_groups( 1000, 1 );
+			$response = self::throw_on_api_error( $api->get_groups( 1000, 1 ) );
 
 			return $response->groups;
 		}
@@ -202,20 +198,34 @@ if ( ! class_exists( 'Accredible_Certificates' ) ) {
 		}
 
 		/**
-		 * Send batch requests via the ACMS API
+		 * Send batch requests via the Accredible API
 		 *
 		 * @param array $requests requests.
-		 * @return mixed $response
+		 * @return stdClass $response Response with a `results` array, one entry per request.
+		 * @throws Exception When the API request fails.
 		 */
 		public function batch_requests( $requests ) {
-			$api = new Api( get_option( 'api_key' ) );
+			$api = new Accredible_Certificates_Api_V1_Client();
 
 			$request_count = count( $requests );
 			for ( $i = 0; $i < $request_count; $i++ ) {
 				$requests[ $i ]['url'] = 'v1/' . $requests[ $i ]['url'];
 			}
 
-			$response = $api->send_batch_requests( $requests );
+			return self::throw_on_api_error( $api->send_batch_requests( $requests ) );
+		}
+
+		/**
+		 * Return an API response, or throw when it is a WP_Error so callers' existing catch blocks handle it.
+		 *
+		 * @param mixed|WP_Error $response Response from Accredible_Certificates_Api_V1_Client.
+		 * @return mixed The response.
+		 * @throws Exception When the response is a WP_Error.
+		 */
+		private static function throw_on_api_error( $response ) {
+			if ( is_wp_error( $response ) ) {
+				throw new Exception( esc_html( $response->get_error_message() ) );
+			}
 
 			return $response;
 		}

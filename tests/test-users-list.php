@@ -124,6 +124,46 @@ class Test_Users_List extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test get_users when the batch request fails: it shows a notice and still lists the users.
+	 */
+	public function test_get_users_when_batch_request_fails() {
+		// GIVEN.
+		$this->accredible_certificates->method( 'batch_requests' )->willThrowException( new Exception( 'Invalid API key' ) );
+
+		// WHEN.
+		ob_start();
+		$users  = $this->users_list->get_users();
+		$output = ob_get_clean();
+
+		// THEN.
+		$this->assertStringContainsString( 'Error fetching credentials. Please try again later.', $output );
+		$this->assertNotEmpty( $users );
+		$this->assertArrayNotHasKey( 'credentials', $users[0] );
+	}
+
+	/**
+	 * Test get_users when individual batch results failed: those users get no credentials, without warnings.
+	 */
+	public function test_get_users_skips_failed_batch_results() {
+		// GIVEN.
+		$failed_result = (object) array(
+			'status' => 401,
+			'body'   => "HTTP Token: Access denied.\n",
+		);
+		$this->accredible_certificates->method( 'batch_requests' )->willReturn(
+			(object) array( 'results' => array_fill( 0, 20, $failed_result ) )
+		);
+
+		// WHEN.
+		$users = $this->users_list->get_users();
+
+		// THEN.
+		$this->assertNotEmpty( $users );
+		$this->assertArrayNotHasKey( 'credentials', $users[0] );
+		$this->assertSame( '', $this->users_list->column_credentials( $users[0] ) );
+	}
+
+	/**
 	 * Test get_group_select_options method.
 	 */
 	public function test_get_group_select_options() {

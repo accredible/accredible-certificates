@@ -167,12 +167,16 @@ class Users_List extends WP_List_Table {
 					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 					error_log( $error->get_error_message() );
 				}
+
+				return $result;
 			}
 
-			$response_results_count = count( $response->results );
+			// Each result's body is that request's own response. A failed one (e.g. 'Not Found', or a 401's
+			// plain-text body) doesn't decode to an object with credentials, so that user shows none.
+			$response_results_count = isset( $response->results ) ? count( $response->results ) : 0;
 			for ( $i = 0; $i < $response_results_count; $i++ ) {
-				if ( 'Not Found' !== $response->results[ $i ]->body ) {
-					$credentials                 = json_decode( $response->results[ $i ]->body );
+				$credentials = json_decode( $response->results[ $i ]->body );
+				if ( isset( $credentials->credentials ) ) {
 					$result[ $i ]['credentials'] = $credentials->credentials;
 				}
 			}
@@ -245,6 +249,9 @@ class Users_List extends WP_List_Table {
 	 */
 	public function column_credentials( $item ) {
 		$string = '';
+		if ( empty( $item['credentials'] ) ) {
+			return $string;
+		}
 		foreach ( $item['credentials'] as $credential ) {
 			$string = $string . "<a href='" . $credential->url . "' target='_blank'>" . $credential->url . '</a><br>';
 		}
