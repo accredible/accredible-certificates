@@ -9,6 +9,8 @@
 /.cursor/
 /.claude/
 /.phpcs.xml.dist
+/.coderabbit.yaml
+/.coderabbit/
 
 /bin
 /tests
