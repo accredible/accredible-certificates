@@ -18,6 +18,8 @@ CLAUDE.md
 
 # Configuration and documentation files
 .phpcs.xml.dist
+.coderabbit.yaml
+.coderabbit/
 composer.lock
 composer.phar
 custom.ini

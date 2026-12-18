@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# Merged with the org-wide config in accredible/coderabbit (security and NFR checks).
+# Settings in this file win.
+inheritance: true
+
+language: 'en-US'
+
+knowledge_base:
+  web_search:
+    enabled: true
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - '.coderabbit/guidelines/*.md'
+  jira:
+    usage: 'enabled'
+    project_keys:
+      - 'DGR'
+
+reviews:
+  profile: 'chill'
+  poem: false
+  high_level_summary: true
+  in_progress_fortune: false
+  review_progress: false
+  sequence_diagrams: false
+  estimate_code_review_effort: false
+  related_issues: false
+  related_prs: false
+  suggested_labels: false
+  suggested_reviewers: true
+  finishing_touches:
+    docstrings:
+      enabled: false
+    unit_tests:
+      enabled: false
+
+  auto_review:
+    enabled: true
+    drafts: false
+    # CodeRabbit only reviews pull requests into the default branch (master) unless told
+    # otherwise. Feature work goes into develop, so review those too.
+    base_branches:
+      - 'master'
+      - 'develop'
+
+  path_filters:
+    - '!vendor/**'
+    - '!build/**'
+
+  path_instructions:
+    - path: '**/*.php'
+      instructions: |
+        Apply .coderabbit/guidelines/wordpress.md. Unescaped output, unsanitized superglobal
+        reads, missing nonce or capability checks, anything that could leak the API key, and
+        PHP 8.0+ syntax (the plugin still supports PHP 7.4) are the most important to catch.
+    - path: 'tests/**'
+      instructions: |
+        Apply the "Tests" section of .coderabbit/guidelines/wordpress.md.
+    - path: 'templates/**'
+      instructions: |
+        Apply the "Security" section of .coderabbit/guidelines/wordpress.md. Templates are
+        excluded from phpcs, so escaping is only caught in review.
+    - path: 'readme.txt'
+      instructions: |
+        Apply the "Releases" section of .coderabbit/guidelines/wordpress.md.
+    - path: '.github/**'
+      instructions: |
+        Apply the "Workflows" section of .coderabbit/guidelines/wordpress.md.
+
+  tools:
+    # CodeRabbit's PHPCS only reads phpcs.xml / phpcs.xml.dist (this repo uses .phpcs.xml.dist),
+    # is skipped in the chill profile, and doesn't document WordPress Coding Standards support.
+    # CI runs phpcs with WPCS and PHPCompatibility as a blocking check, and the guidelines carry
+    # the WPCS rules for review.
+    phpcs:
+      enabled: false
+    # No phpstan.neon or WordPress stubs: every WordPress function would be reported as undefined.
+    phpstan:
+      enabled: false
+    gitleaks:
+      enabled: true
+    actionlint:
+      enabled: true
+
+chat:
+  auto_reply: true
